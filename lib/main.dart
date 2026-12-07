@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 void main() => runApp(const MyApp());
 
-// ---------------------------- Modelo ----------------------------
+//Modelo
 
 class Sitio {
   final String nombre;
@@ -111,7 +111,7 @@ const List<Sitio> sitios = [
   ),
 ];
 
-// ---------------------------- MyApp ----------------------------
+//MyApp
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
@@ -141,7 +141,7 @@ class MyApp extends StatelessWidget {
   }
 }
 
-// ------------------------ SitiosCarrusel -----------------------
+//SitiosCarrusel
 
 class SitiosCarrusel extends StatefulWidget {
   const SitiosCarrusel({super.key});
@@ -162,11 +162,7 @@ class _SitiosCarruselState extends State<SitiosCarrusel> {
       0.0,
       _controller.position.maxScrollExtent,
     );
-    _controller.animateTo(
-      destino,
-      duration: const Duration(milliseconds: 300),
-      curve: Curves.easeInOut,
-    );
+    _controller.jumpTo(destino);
   }
 
   void _alternarFavorito(Sitio sitio) {
@@ -199,7 +195,7 @@ class _SitiosCarruselState extends State<SitiosCarrusel> {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final double cardWidth = (constraints.maxWidth * 0.84)
+        final double cardWidth = (constraints.maxWidth * 0.9)
             .clamp(0.0, 360.0)
             .toDouble();
 
@@ -271,7 +267,7 @@ class _BotonFlecha extends StatelessWidget {
   }
 }
 
-// ---------------------------- SitioCard ----------------------------
+//SitioCard
 
 class SitioCard extends StatelessWidget {
   const SitioCard({
@@ -289,6 +285,14 @@ class SitioCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final Color color = Theme.of(context).colorScheme.primary;
+
+    void mostrarMensaje(String mensaje) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(mensaje), duration: const Duration(seconds: 1)),
+      );
+    }
+
     return SizedBox(
       width: width,
       height: double.infinity,
@@ -297,73 +301,101 @@ class SitioCard extends StatelessWidget {
           final double scale = (constraints.maxWidth / 260)
               .clamp(1.0, 1.25)
               .toDouble();
+
           return GestureDetector(
-            onTap: () {
-              ScaffoldMessenger.of(
-                context,
-              ).showSnackBar(SnackBar(content: Text('Viendo ${sitio.nombre}')));
-            },
+            onTap: () => mostrarMensaje('Viendo ${sitio.nombre}'),
             child: Card(
               clipBehavior: Clip.antiAlias,
               margin: const EdgeInsets.only(right: 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Image.asset(
-                    sitio.imagen,
-                    width: double.infinity,
-                    height: constraints.maxHeight * 0.42,
-                    fit: BoxFit.cover,
-                  ),
-                  Padding(
-                    padding: EdgeInsets.all(12 * scale),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                sitio.nombre,
-                                style: TextStyle(
-                                  fontSize: 16 * scale,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              Text(
-                                sitio.ubicacion,
-                                style: TextStyle(
-                                  color: Colors.grey[500],
-                                  fontSize: 12 * scale,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        FavoriteWidget(
-                          isFavorited: isFavorited,
-                          count: 41 + (isFavorited ? 1 : 0),
-                          onPressed: onFavoriteToggle,
-                        ),
-                      ],
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    //Imagen
+                    Image.asset(
+                      sitio.imagen,
+                      width: double.infinity,
+                      height: constraints.maxHeight * 0.42,
+                      fit: BoxFit.cover,
                     ),
-                  ),
-                  Expanded(
-                    child: Padding(
-                      padding: EdgeInsets.fromLTRB(
-                        12 * scale,
-                        0,
-                        12 * scale,
-                        12 * scale,
+
+                    //Título y estrella
+                    Padding(
+                      padding: EdgeInsets.all(12 * scale),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  sitio.nombre,
+                                  style: TextStyle(
+                                    fontSize: 16 * scale,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                Text(
+                                  sitio.ubicacion,
+                                  style: TextStyle(
+                                    color: Colors.grey[500],
+                                    fontSize: 12 * scale,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          FavoriteWidget(
+                            isFavorited: isFavorited,
+                            count: 41 + (isFavorited ? 1 : 0),
+                            scale: scale,
+                            onPressed: onFavoriteToggle,
+                          ),
+                        ],
                       ),
+                    ),
+
+                    //Botones CALL, ROUTE y SHARE
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 12 * scale),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          BotonAccion(
+                            icono: Icons.call,
+                            etiqueta: 'CALL',
+                            color: color,
+                            onTap: () =>
+                                mostrarMensaje('Llamar a ${sitio.nombre}'),
+                          ),
+                          BotonAccion(
+                            icono: Icons.near_me,
+                            etiqueta: 'ROUTE',
+                            color: color,
+                            onTap: () =>
+                                mostrarMensaje('Ruta a ${sitio.nombre}'),
+                          ),
+                          BotonAccion(
+                            icono: Icons.share,
+                            etiqueta: 'SHARE',
+                            color: color,
+                            onTap: () =>
+                                mostrarMensaje('Compartir ${sitio.nombre}'),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    //Descripción completa
+                    Padding(
+                      padding: EdgeInsets.all(12 * scale),
                       child: Text(
                         sitio.descripcion,
                         style: TextStyle(fontSize: 14 * scale),
-                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           );
@@ -373,18 +405,51 @@ class SitioCard extends StatelessWidget {
   }
 }
 
-// ---------------------------- FavoriteWidget ----------------------------
+class BotonAccion extends StatelessWidget {
+  const BotonAccion({
+    super.key,
+    required this.icono,
+    required this.etiqueta,
+    required this.color,
+    required this.onTap,
+  });
+
+  final IconData icono;
+  final String etiqueta;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icono, color: color),
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(etiqueta, style: TextStyle(fontSize: 12, color: color)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+//FavoriteWidget
 
 class FavoriteWidget extends StatelessWidget {
   const FavoriteWidget({
     super.key,
     required this.isFavorited,
     required this.count,
+    required this.scale,
     required this.onPressed,
   });
 
   final bool isFavorited;
   final int count;
+  final double scale;
   final VoidCallback onPressed;
 
   @override
@@ -396,11 +461,11 @@ class FavoriteWidget extends StatelessWidget {
           padding: EdgeInsets.zero,
           visualDensity: VisualDensity.compact,
           icon: Icon(isFavorited ? Icons.star : Icons.star_border),
-          iconSize: 24,
+          iconSize: 24 * scale,
           color: Colors.red[500],
           onPressed: onPressed,
         ),
-        Text('$count', style: const TextStyle(fontSize: 12)),
+        Text('$count', style: TextStyle(fontSize: 12 * scale)),
       ],
     );
   }
